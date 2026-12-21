@@ -69,6 +69,7 @@ export function Impostazioni({ user, back }) {
         <h3>Account e dati</h3>
         <p class="muted">{user.email}</p>
         <p class="muted small"><Icon n="sync" s={14} /> {db.status.online ? (db.pending() ? db.pending() + ' modifiche da sincronizzare' : 'Sincronizzato con gli altri dispositivi') : 'Offline: le modifiche partono appena torni in rete'}</p>
+        {db.status.error && <p class="note">Errore di sincronizzazione: {db.status.error}</p>}
         <div class="row gap">
           <button class="btn" onClick={() => { db.flush().then(db.pull); }}>Sincronizza ora</button>
           <button class="btn ghost danger" onClick={async () => { db.stop(); db.wipeLocal(); await supa.auth.signOut(); }}><Icon n="logout" s={18} /> Esci</button>

@@ -1,4 +1,4 @@
-const CACHE = 'np-v1';
+const CACHE = 'np-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
