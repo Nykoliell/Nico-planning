@@ -5,7 +5,7 @@ import { supa } from './supa.js';
 import * as db from './store.js';
 import * as L from './logic.js';
 import { seedAll, CATS } from './seed.js';
-import { registerSW, scheduleReminders, syncReminders } from './push.js';
+import { registerSW, scheduleReminders, syncReminders, hasPush } from './push.js';
 import { Icon, Sheet, Field, Chip, Seg, useStore, toast } from './ui.jsx';
 import { Oggi } from './oggi.jsx';
 import { Domani } from './domani.jsx';
@@ -83,7 +83,7 @@ function Shell({ user }) {
   useEffect(() => { const h = () => setTab(location.hash.slice(1) || 'oggi'); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h); }, []);
   useEffect(() => { let to; const h = (e) => { setT(e.detail); clearTimeout(to); to = setTimeout(() => setT(''), 2200); }; addEventListener('np-toast', h); return () => removeEventListener('np-toast', h); }, []);
   useEffect(() => db.subscribe(() => scheduleReminders(user.id)), [user.id]);
-  useEffect(() => { syncReminders(user.id); const i = setInterval(() => syncReminders(user.id), 10 * 60 * 1000); return () => clearInterval(i); }, [user.id]);
+  useEffect(() => { hasPush(user.id); syncReminders(user.id); const i = setInterval(() => syncReminders(user.id), 10 * 60 * 1000); return () => clearInterval(i); }, [user.id]);
   useEffect(() => { // new day while open
     const i = setInterval(() => { if (date < L.today() && tab === 'oggi') setDate(L.today()); }, 60000); return () => clearInterval(i);
   }, [date, tab]);

@@ -11,7 +11,7 @@ export function Impostazioni({ user, back }) {
   const [busy, setBusy] = useState(false);
   const [guide, setGuide] = useState(false);
   const st = L.settings();
-  useEffect(() => { hasPush().then(setPush); }, []);
+  useEffect(() => { hasPush(user.id).then(setPush); }, []);
   const enable = async () => {
     setBusy(true); setMsg('');
     try { await enablePush(user.id); setPush(true); await syncReminders(user.id); setMsg('Notifiche attive su questo dispositivo.'); } catch (e) { setMsg(e.message); }

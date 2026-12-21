@@ -18,15 +18,21 @@ export async function enablePush(userId) {
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID_PUBLIC) });
+  await saveSub(userId, sub);
+  return true;
+}
+async function saveSub(userId, sub) {
   const j = sub.toJSON();
   const { error } = await supa.from('push_subscriptions').upsert({ user_id: userId, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, device: navigator.userAgent.slice(0, 120) }, { onConflict: 'user_id,endpoint' });
   if (error) throw new Error(error.message);
-  return true;
 }
-export async function hasPush() {
+// true only when this device has a subscription AND the server knows it
+export async function hasPush(userId) {
   if (!pushSupported() || Notification.permission !== 'granted') return false;
   const reg = await navigator.serviceWorker.getRegistration('./'); if (!reg) return false;
-  return !!(await reg.pushManager.getSubscription());
+  const sub = await reg.pushManager.getSubscription(); if (!sub) return false;
+  if (userId && userId !== 'demo') { try { await saveSub(userId, sub); } catch (_) { return false; } }
+  return true;
 }
 export async function testPush(userId) {
   const fire = new Date(Date.now() + 60000).toISOString();
