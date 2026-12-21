@@ -45,7 +45,7 @@ export function Impostazioni({ user, back }) {
         <h3>Notifiche</h3>
         <p class="muted">{push ? 'Attive su questo dispositivo. Arrivano anche con l\'app chiusa.' : permission() === 'denied' ? 'Bloccate: riattivale da Impostazioni → Notifiche → Nico Planning.' : 'Un avviso per ogni attività, i turni il giorno prima e un\'ora prima. Niente avvisi durante le lezioni né dopo le 23.'}</p>
         <div class="row gap">
-          {!push && <button class="btn primary" disabled={busy} onClick={enable}><Icon n="bell" s={18} /> Attiva le notifiche</button>}
+          <button class={'btn' + (push ? '' : ' primary')} disabled={busy} onClick={enable}><Icon n="bell" s={18} /> {push ? 'Riattiva le notifiche' : 'Attiva le notifiche'}</button>
           {push && <button class="btn" disabled={busy} onClick={test}>Invia una prova</button>}
         </div>
         {msg && <p class="note">{msg}</p>}
@@ -67,6 +67,7 @@ export function Impostazioni({ user, back }) {
 
       <section class="card">
         <h3>Account e dati</h3>
+        <p class="muted small">Versione 2.0.3</p>
         <p class="muted">{user.email}</p>
         <p class="muted small"><Icon n="sync" s={14} /> {db.status.online ? (db.pending() ? db.pending() + ' modifiche da sincronizzare' : 'Sincronizzato con gli altri dispositivi') : 'Offline: le modifiche partono appena torni in rete'}</p>
         {db.status.error && <p class="note">Errore di sincronizzazione: {db.status.error}</p>}

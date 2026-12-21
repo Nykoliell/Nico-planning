@@ -34,7 +34,15 @@ export async function hasPush(userId) {
   if (userId && userId !== 'demo') { try { await saveSub(userId, sub); } catch (_) { return false; } }
   return true;
 }
+export async function serverHasThisDevice() {
+  if (!pushSupported()) return false;
+  const reg = await navigator.serviceWorker.getRegistration('./'); if (!reg) return false;
+  const sub = await reg.pushManager.getSubscription(); if (!sub) return false;
+  const { count } = await supa.from('push_subscriptions').select('endpoint', { count: 'exact', head: true }).eq('endpoint', sub.endpoint);
+  return !!count;
+}
 export async function testPush(userId) {
+  if (!(await hasPush(userId)) || !(await serverHasThisDevice())) throw new Error('Questo dispositivo non risulta iscritto. Tocca "Riattiva le notifiche" e riprova.');
   const fire = new Date(Date.now() + 60000).toISOString();
   const { error } = await supa.from('reminders').upsert({ user_id: userId, id: 'test:' + Date.now(), fire_at: fire, title: 'Nico Planning', body: 'Le notifiche funzionano.', url: './', day: null, sent_at: null }, { onConflict: 'user_id,id' });
   if (error) throw new Error(error.message);
